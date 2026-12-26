@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 import requests
 import streamlit as st
 
@@ -8,7 +10,11 @@ st.set_page_config(page_title="TradzaGuard", page_icon="🛡️")
 
 @st.cache_data(ttl=600, show_spinner="Checking...")
 def cached_check(query, named_founders):
-    return check_coin(query, named_founders)
+    result = check_coin(query, named_founders)
+    if result is not None:
+        ist = timezone(timedelta(hours=5, minutes=30))
+        result["checked_at"] = datetime.now(ist).strftime("%d-%m-%Y %H:%M IST")
+    return result
 
 
 st.title("🛡️ TradzaGuard")
@@ -66,6 +72,27 @@ if submitted and query.strip():
     st.write("News mood (not added to score):", news["mood"] or "unknown")
     for headline in news["headlines"][:5]:
         st.text("- " + headline)
+
+    st.caption("Data checked: " + result["checked_at"])
+    report = "\n".join([
+        "TradzaGuard safety report",
+        f"Coin: {market['name']} ({market['symbol']})",
+        f"Data checked: {result['checked_at']}",
+        f"Scam warning score: {risk['score']} / 100 ({risk['band']})",
+        f"Price swing risk: {swings['level'] if swings else 'unknown'}",
+        f"Price (USD): {price if price is not None else 'unknown'}",
+        f"Top wallet share: {str(top10) + '%' if top10 is not None else 'unknown'}",
+        "Warning signs: " + (", ".join(risk["reasons"]) or "none found in checks with data"),
+        "Could not check: " + (", ".join(risk["unknown"]) or "nothing"),
+        "Sources: CoinGecko, GoPlus, Google News",
+        "This is not financial advice. A low score does not mean a coin is safe.",
+    ])
+    st.download_button(
+        "Download report",
+        report,
+        file_name=f"{market['symbol']}_report.txt",
+        on_click="ignore",
+    )
 
 st.divider()
 st.caption(
