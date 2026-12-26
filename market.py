@@ -42,6 +42,7 @@ def get_market_data(query):
 
     # None means "unknown", never "safe"
     return {
+        "id": coin_id,
         "name": data.get("name"),
         "symbol": data.get("symbol", "").upper(),
         "price": market.get("current_price", {}).get("usd"),

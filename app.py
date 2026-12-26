@@ -35,8 +35,21 @@ if submitted and query.strip():
     st.subheader(f"{market['name']} ({market['symbol']})")
 
     show = {"LOW": st.success, "MEDIUM": st.warning, "HIGH": st.error}[risk["band"]]
-    show(f"{risk['band']} RISK: {risk['score']} / 100")
+    if risk["band"] == "LOW" and risk["unknown"]:
+        show = st.info  # no green box when checks are missing
+    show(f"Scam warning score: {risk['score']} / 100 ({risk['band']})")
+    st.caption("The scam score checks warning signs only. Price swings are rated separately below.")
     st.progress(risk["score"] / 100)
+
+    swings = result["price_risk"]
+    if swings is None:
+        st.info("Price swing risk: unknown (not enough price data)")
+    else:
+        box = {"LOW": st.info, "MEDIUM": st.warning, "HIGH": st.error}[swings["level"]]
+        box(f"Price swing risk (last 30 days): {swings['level']}")
+        st.write(f"Typical daily move: about {swings['daily_swing']}%")
+        st.write(f"Biggest fall from a peak: {swings['worst_fall']}%")
+    st.markdown("**Think before you invest:** you can lose money even if both ratings are low.")
 
     st.markdown("**Warning signs found**")
     for reason in risk["reasons"] or ["None found in the checks that had data"]:
