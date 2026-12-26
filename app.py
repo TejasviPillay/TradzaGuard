@@ -111,5 +111,6 @@ for file, label in [
     ("7_Social_Checker", "Social Checker"),
     ("8_Wallet_Safety", "Wallet Safety"),
     ("9_Compare_Coins", "Compare Coins"),
+    ("10_Stocks_and_Commodities", "Stocks and Commodities"),
 ]:
     st.page_link(f"pages/{file}.py", label=label, icon="🛡️")
