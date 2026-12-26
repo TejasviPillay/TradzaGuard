@@ -1,0 +1,61 @@
+import requests
+import streamlit as st
+
+from agent import check_coin
+
+st.set_page_config(page_title="TradzaGuard", page_icon="🛡️")
+
+
+@st.cache_data(ttl=600, show_spinner="Checking...")
+def cached_check(query, named_founders):
+    return check_coin(query, named_founders)
+
+
+st.title("🛡️ TradzaGuard")
+st.caption("Check the risk of a coin before you buy it")
+
+with st.form("check"):
+    query = st.text_input("Coin name or symbol", max_chars=50)
+    team = st.selectbox("Does the project name its founders?", ["Not sure", "Yes", "No"])
+    submitted = st.form_submit_button("Check risk")
+
+if submitted and query.strip():
+    founders = {"Not sure": None, "Yes": True, "No": False}[team]
+    try:
+        result = cached_check(query.strip(), founders)
+    except requests.RequestException:
+        st.error("Could not get data. Wait a minute and try again.")
+        st.stop()
+
+    if result is None:
+        st.warning("Coin not found. Check the spelling.")
+        st.stop()
+
+    market, risk, news = result["market"], result["risk"], result["news"]
+    st.subheader(f"{market['name']} ({market['symbol']})")
+
+    show = {"LOW": st.success, "MEDIUM": st.warning, "HIGH": st.error}[risk["band"]]
+    show(f"{risk['band']} RISK: {risk['score']} / 100")
+    st.progress(risk["score"] / 100)
+
+    st.markdown("**Warning signs found**")
+    for reason in risk["reasons"] or ["None found in the checks that had data"]:
+        st.write("•", reason)
+
+    if risk["unknown"]:
+        st.info("Score is incomplete. Could not check: " + ", ".join(risk["unknown"]))
+
+    price = market["price"]
+    st.write("Price (USD):", price if price is not None else "unknown")
+    top10 = result["top10"]
+    st.write("Top wallet share:", f"{top10}%" if top10 is not None else "unknown")
+
+    st.write("News mood (not added to score):", news["mood"] or "unknown")
+    for headline in news["headlines"][:5]:
+        st.text("- " + headline)
+
+st.divider()
+st.caption(
+    "A risk indicator, not financial advice. A low score does not mean a coin is safe. "
+    "Data: CoinGecko, GoPlus, Google News. Mood: VADER."
+)
