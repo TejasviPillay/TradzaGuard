@@ -1,4 +1,3 @@
-
 import requests
 import streamlit as st
 
@@ -84,5 +83,6 @@ for file, label in [
     ("6_Safety_Academy", "Safety Academy"),
     ("7_Social_Checker", "Social Checker"),
     ("8_Wallet_Safety", "Wallet Safety"),
+    ("9_Compare_Coins", "Compare Coins"),
 ]:
     st.page_link(f"pages/{file}.py", label=label, icon="🛡️")
