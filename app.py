@@ -18,7 +18,7 @@ def cached_check(query, named_founders):
 
 
 st.title("🛡️ TradzaGuard")
-st.caption("Check the risk of a coin before you buy it")
+st.caption("Check crypto coins here. For stocks, gold and silver, open Stocks and Commodities")
 
 with st.form("check"):
     query = st.text_input("Coin name or symbol", max_chars=50)
