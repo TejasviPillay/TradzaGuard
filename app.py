@@ -1,3 +1,4 @@
+
 import requests
 import streamlit as st
 
@@ -72,3 +73,16 @@ st.caption(
     "A risk indicator, not financial advice. A low score does not mean a coin is safe. "
     "Data: CoinGecko, GoPlus, Google News. Mood: VADER."
 )
+
+st.subheader("More safety tools")
+for file, label in [
+    ("1_Message_Checker", "Message Checker"),
+    ("2_Link_Checker", "Link Checker"),
+    ("3_Scam_Dictionary", "Scam Dictionary"),
+    ("4_Emergency_Guide", "Emergency Guide"),
+    ("5_Quiz", "Quiz"),
+    ("6_Safety_Academy", "Safety Academy"),
+    ("7_Social_Checker", "Social Checker"),
+    ("8_Wallet_Safety", "Wallet Safety"),
+]:
+    st.page_link(f"pages/{file}.py", label=label, icon="🛡️")
